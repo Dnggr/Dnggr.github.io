@@ -150,7 +150,7 @@
       if (m.busy || !m.shown) return;
       m.shown = false;
       m.el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 400, fill: "forwards" });
-    }, 1400);
+    }, 1000);
   }
 
   async function moveTo(m, x, y, dur, cancel) {
@@ -166,7 +166,7 @@
 
   // drag a selection frame over `target` while it is revealed by clip-path
   async function frameJob(m, target, opt = {}) {
-    const { cancel, move = 380, drag = 520 } = opt;
+    const { cancel, move = 240, drag = 320 } = opt;
     const pad = 6;
     let { x0, y0, x1, y1 } = docRect(target);
     x0 -= pad; y0 -= pad; x1 += pad; y1 += pad;
@@ -197,13 +197,13 @@
     }, cancel);
     target.style.clipPath = "";
     gh.remove(); gv.remove();
-    frame.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 350, delay: 200, fill: "forwards" })
+    frame.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 280, delay: 100, fill: "forwards" })
       .finished.then(() => frame.remove());
   }
 
   // type text into `target`, the cursor riding the caret
   async function typeJob(m, target, opt = {}) {
-    const { cancel, move = 380, speed = 1 } = opt;
+    const { cancel, move = 240, speed = 1 } = opt;
     const full = target.textContent;
     const r = docRect(target);
     await moveTo(m, r.x0, r.y0 + 10, move, cancel);
@@ -230,9 +230,9 @@
     const title = head.querySelector(".section__title");
     head.classList.add("is-in");
     title.style.visibility = "hidden";
-    await frameJob(m, head, { drag: 420 });
+    await frameJob(m, head, { drag: 260 });
     title.style.visibility = "";
-    await typeJob(m, title, { move: 200, speed: 4 });
+    await typeJob(m, title, { move: 120, speed: 2 });
   }
 
   function settle(el) {
@@ -247,7 +247,7 @@
 
   // ----- build-on-scroll queue -----
   const queue = [];
-  const STALE = 1600;
+  const STALE = 1100;
   const inView = el => { const r = el.getBoundingClientRect(); return r.bottom > 0 && r.top < innerHeight; };
 
   function pump() {
@@ -286,7 +286,7 @@
       queue.push({ el: e.target, t: performance.now() });
     }
     pump();
-  }, { threshold: .15, rootMargin: "0px 0px -6% 0px" });
+  }, { threshold: .1 });
   setInterval(() => { if (queue.length) pump(); }, 300);
 
   // ----- first-visit intro (hero) -----
@@ -315,9 +315,9 @@
       const el = document.querySelector(`[data-crew="${key}"]`);
       if (!el || !el.offsetParent) { el && el.classList.add("is-built"); continue; }
       await (kind === "type"
-        ? typeJob(m, el, { cancel, move: 480 })
-        : frameJob(m, el, { cancel, move: 480, drag: 650 }));
-      await wait(120, cancel);
+        ? typeJob(m, el, { cancel, move: 340, speed: .7 })
+        : frameJob(m, el, { cancel, move: 340, drag: 440 }));
+      await wait(60, cancel);
     }
     m.busy = false;
   }
@@ -345,7 +345,7 @@
   startScrollBuilds();
 
   (document.fonts ? document.fonts.ready : Promise.resolve()).then(async () => {
-    await Promise.all(members.map((m, i) => introMember(m, JOBS[i], i * 220)));
+    await Promise.all(members.map((m, i) => introMember(m, JOBS[i], i * 140)));
     await wait(200);
     finishIntro();
   });
