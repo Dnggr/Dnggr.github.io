@@ -127,7 +127,7 @@
   }
   const wait = ms => new Promise(r => setTimeout(r, aborted ? 0 : ms));
 
-  async function moveTo(m, x, y, dur = 650) {
+  async function moveTo(m, x, y, dur = 480) {
     const sx = m.x, sy = m.y;
     // slight arc so the motion feels hand-driven
     const cx = (sx + x) / 2 + (Math.random() - .5) * 120, cy = (sy + y) / 2 - 60;
@@ -159,7 +159,7 @@
     target.classList.add("is-built");
     target.style.clipPath = "inset(0 100% 100% 0)";
 
-    await tween(900, t => {
+    await tween(650, t => {
       const cx = lerp(x0, x1, t), cy = lerp(y0, y1, t);
       m.x = cx; m.y = cy; place(m);
       Object.assign(frame.style, { left: x0 + "px", top: y0 + "px", width: cx - x0 + "px", height: cy - y0 + "px" });
@@ -188,7 +188,7 @@
       text.data += ch;
       const cr = caret.getBoundingClientRect();
       m.x = cr.right + 4; m.y = cr.top + cr.height * .6; place(m);
-      await wait(ch === "," || ch === "." ? 120 : 18 + Math.random() * 30);
+      await wait(ch === "," || ch === "." ? 80 : 10 + Math.random() * 16);
     }
     caret.remove();
   }
@@ -227,6 +227,8 @@
   const onKey = e => { if (e.key === "Escape") finish(); };
 
   addEventListener("keydown", onKey);
+  // frames use viewport coordinates, so scrolling mid-intro just completes it
+  addEventListener("scroll", () => { if (scrollY > 40) finish(); }, { passive: true });
   skipBtn.hidden = false;
   skipBtn.addEventListener("click", finish);
 
@@ -234,7 +236,7 @@
   (document.fonts ? document.fonts.ready : Promise.resolve()).then(async () => {
     if (scrollY > 40) return finish();
     await Promise.all(CREW.map((m, i) => runMember(m, i * 220)));
-    await wait(350);
+    await wait(200);
     finish();
   });
 })();

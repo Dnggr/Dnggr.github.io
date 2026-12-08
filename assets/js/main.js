@@ -26,6 +26,8 @@
       e.target.style.transitionDelay = reduce ? "0s" : Math.min(sibs.indexOf(e.target), 6) * 70 + "ms";
       e.target.classList.add("is-in");
       revealObs.unobserve(e.target);
+      // once revealed, drop the stagger delay + slow transition so tilt stays snappy
+      setTimeout(() => { e.target.style.transitionDelay = ""; e.target.classList.add("is-settled"); }, 1400);
     });
   }, { threshold: .12 });
   document.querySelectorAll(".reveal").forEach(el => revealObs.observe(el));
