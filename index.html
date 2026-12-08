@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>John Joshua Manlangit — IT Student · Network &amp; Full-stack Dev</title>
   <meta name="description" content="Portfolio of John Joshua Manlangit, a 4th-year BSIT student at Colegio de San Gabriel Arcangel. Networking, full-stack web, and in-browser machine learning projects.">
   <meta name="theme-color" content="#07070b">
@@ -19,8 +19,10 @@
     (function () {
       try {
         var d = document.documentElement;
-        if (!matchMedia("(prefers-reduced-motion: reduce)").matches &&
-            !sessionStorage.getItem("jjm-intro") && !location.hash) d.classList.add("is-intro");
+        if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+        d.classList.add("has-build");
+        if (!sessionStorage.getItem("jjm-intro") && !location.hash) d.classList.add("is-intro");
+        else d.classList.add("is-rise");
       } catch (e) {}
     })();
   </script>

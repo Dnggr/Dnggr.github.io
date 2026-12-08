@@ -30,7 +30,9 @@
       setTimeout(() => { e.target.style.transitionDelay = ""; e.target.classList.add("is-settled"); }, 1400);
     });
   }, { threshold: .12 });
-  document.querySelectorAll(".reveal").forEach(el => revealObs.observe(el));
+  // with motion on, the cursor crew (cursor.js) builds .reveal blocks instead
+  if (!document.documentElement.classList.contains("has-build"))
+    document.querySelectorAll(".reveal").forEach(el => revealObs.observe(el));
 
   /* counters */
   const countObs = new IntersectionObserver(entries => {

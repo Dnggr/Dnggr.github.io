@@ -349,6 +349,9 @@ html { scrollbar-color: var(--cyan) var(--bg); }
 /* ---------- reveal ---------- */
 .reveal { opacity: 0; transform: translateY(28px); transition: opacity .8s var(--ease), transform .8s var(--ease); }
 .reveal.is-in { opacity: 1; transform: none; }
+/* crew-built mode: the cursor reveals via clip-path, no slide */
+.has-build .reveal { transform: none; transition: opacity .25s; }
+.has-build .reveal.is-in { opacity: 1; }
 .reveal.is-settled { transition: opacity .35s, box-shadow .35s, transform .2s ease-out; }
 
 /* =========================================================
@@ -400,7 +403,8 @@ html { scrollbar-color: var(--cyan) var(--bg); }
 /* =========================================================
    INTRO — cursor crew
    ========================================================= */
-.crew { position: fixed; inset: 0; pointer-events: none; z-index: 9990; }
+body { position: relative; }
+.crew { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 9990; }
 .crew__cursor { position: absolute; left: 0; top: 0; will-change: transform; }
 .crew__cursor svg { width: 22px; height: 22px; display: block; filter: drop-shadow(0 2px 6px rgba(0,0,0,.6)); }
 .crew__tag {
@@ -434,6 +438,15 @@ html { scrollbar-color: var(--cyan) var(--bg); }
 }
 .skip-intro:hover { color: var(--ink); border-color: var(--cyan); }
 
+/* quick hero entrance for visitors who don't get the cursor intro (touch, repeat visits) */
+.is-rise .hero__grid > * { animation: rise .7s var(--ease) both; }
+.is-rise .hero__grid > :nth-child(2) { animation-delay: .08s; }
+.is-rise .hero__grid > :nth-child(3) { animation-delay: .16s; }
+.is-rise .hero__grid > :nth-child(4) { animation-delay: .24s; }
+.is-rise .hero__grid > :nth-child(5) { animation-delay: .32s; }
+.is-rise .hero__grid > :nth-child(6) { animation-delay: .4s; }
+@keyframes rise { from { opacity: 0; transform: translateY(18px); } }
+
 /* =========================================================
    RESPONSIVE
    ========================================================= */
@@ -447,23 +460,43 @@ html { scrollbar-color: var(--cyan) var(--bg); }
   .stats { grid-column: 1 / -1; grid-template-columns: repeat(4, 1fr); }
 }
 @media (max-width: 760px) {
+  .nav { padding-top: max(.5rem, env(safe-area-inset-top)); padding-bottom: .5rem; gap: 1rem; }
   .nav__links a .mono { display: none; }
-  .nav__links { gap: .9rem; }
-  .nav__links a { font-size: .72rem; }
-  .hero { padding-top: 6rem; }
+  .nav__links { gap: .25rem; }
+  .nav__links a { font-size: .72rem; display: inline-block; padding: .9rem .4rem; }   /* ~44px tap height */
+  .nav__links a::after { bottom: .6rem; left: .4rem; right: .4rem; width: auto; }
+  .nav__logo { padding: .6rem 0; }
+  .hero { padding-top: 5.5rem; min-height: auto; padding-bottom: 1rem; }
+  .hero__grid { row-gap: 1.25rem; }
   .hero__grid > * { grid-column: 1 / -1 !important; grid-row: auto !important; }
-  .idcard { max-width: 260px; order: -1; }
-  .boot { order: -2; }
+  .idcard { display: none; }                         /* decorative; JJM already in the nav */
+  .glitch--outline { -webkit-text-stroke-width: 1.5px; }
+  .hero__name { font-size: clamp(2.6rem, 14vw, 4.5rem); }
   .hero__meta { grid-template-columns: 1fr; gap: .75rem; }
+  .hero__tagline { min-height: 0; }
+  .hero__cta .btn { flex: 1 1 100%; justify-content: center; padding-block: 1.05rem; }
+  .marquee { margin-top: 2.5rem; }
+  .section { padding-top: 4.5rem; }
   .card, .card--wide, .card:nth-child(2), .skill { grid-column: 1 / -1; }
+  .card { padding: 1.25rem; }
+  .card__links { gap: .5rem; }
+  .card__links .link { padding: .8rem .9rem .8rem 0; }  /* bigger tap area */
+  .card__links .link::after { bottom: .55rem; right: .9rem; }
+  .chip { padding: .7rem 1rem; }
   .stats { grid-template-columns: 1fr 1fr; }
   .facts, .contact__links { grid-template-columns: 1fr; }
   .section__head { grid-template-columns: auto 1fr; }
   .section__rule { display: none; }
+  .contact__item { font-size: 1rem; }
+  .footer { flex-direction: column; align-items: flex-start; padding-bottom: max(2rem, env(safe-area-inset-bottom)); }
+  .footer .link { padding: .6rem 0; }
+  .more .link { display: inline-block; padding: .8rem 0; }
+  .scanlines { display: none; }
+  .glass { --blur: 10px; }
 }
-@media (max-width: 420px) {
+@media (max-width: 380px) {
   .nav__logo { font-size: 1rem; }
-  .nav__links { gap: .6rem; }
+  .nav__links a { font-size: .66rem; padding-inline: .3rem; letter-spacing: .04em; }
 }
 
 @media (prefers-reduced-motion: reduce) {
