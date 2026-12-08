@@ -6,17 +6,25 @@
   if (!canvas) return;
   const ctx = canvas.getContext("2d");
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  // phones: render at 1x, 30fps, no glow, and pause while the page is scrolling
+  const lite = matchMedia("(hover: none), (pointer: coarse)").matches;
+  let scrolling = false, scrollT = 0, lastDraw = 0;
+  if (lite) addEventListener("scroll", () => {
+    scrolling = true; clearTimeout(scrollT);
+    scrollT = setTimeout(() => { scrolling = false; }, 160);
+  }, { passive: true });
   const COLORS = ["0,240,255", "255,43,214", "245,255,59"];
   let w, h, dpr, nodes = [], packets = [];
   const mouse = { x: -9999, y: -9999 };
   const LINK = 140;
 
   function resize() {
-    dpr = Math.min(devicePixelRatio || 1, 2);
-    w = innerWidth; h = innerHeight;
+    dpr = lite ? 1 : Math.min(devicePixelRatio || 1, 2);
+    w = innerWidth; h = innerHeight + (lite ? 120 : 0);
     canvas.width = w * dpr; canvas.height = h * dpr;
+    canvas.style.height = h + "px";   // match drawing size so nothing is stretched
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    const count = Math.round(Math.min(110, (w * h) / 16000));
+    const count = Math.round(Math.min(lite ? 40 : 110, (w * h) / (lite ? 20000 : 16000)));
     nodes = Array.from({ length: count }, () => ({
       x: Math.random() * w, y: Math.random() * h,
       vx: (Math.random() - .5) * .25, vy: (Math.random() - .5) * .25,
@@ -37,7 +45,11 @@
     if (best) packets.push({ a, b: best, t: 0, c: Math.random() < .5 ? 1 : 2 });
   }
 
-  function frame() {
+  function frame(t = 0) {
+    if (lite && !reduce) {
+      if (scrolling || t - lastDraw < 32) return requestAnimationFrame(frame);
+      lastDraw = t;
+    }
     ctx.clearRect(0, 0, w, h);
     for (const n of nodes) {
       n.x += n.vx; n.y += n.vy;
@@ -78,17 +90,20 @@
     for (const p of packets) {
       const x = p.a.x + (p.b.x - p.a.x) * p.t, y = p.a.y + (p.b.y - p.a.y) * p.t;
       ctx.fillStyle = `rgba(${COLORS[p.c]},.95)`;
-      ctx.shadowColor = `rgb(${COLORS[p.c]})`; ctx.shadowBlur = 8;
+      if (!lite) { ctx.shadowColor = `rgb(${COLORS[p.c]})`; ctx.shadowBlur = 8; }
       ctx.fillRect(x - 1.5, y - 1.5, 3, 3);
-      ctx.shadowBlur = 0;
+      if (!lite) ctx.shadowBlur = 0;
     }
     if (!reduce) requestAnimationFrame(frame);
   }
 
-  addEventListener("resize", () => { resize(); if (reduce) frame(); });
+  addEventListener("resize", () => {
+    // phones fire resize when the address bar shows/hides while scrolling; ignore that
+    if (innerWidth === w && Math.abs(innerHeight - h) < 160) return;
+    resize(); if (reduce) frame();
+  });
   addEventListener("pointermove", e => { mouse.x = e.clientX; mouse.y = e.clientY; }, { passive: true });
   addEventListener("pointerleave", () => { mouse.x = mouse.y = -9999; });
-  document.addEventListener("visibilitychange", () => { if (!document.hidden && !reduce) requestAnimationFrame(frame); });
   resize();
   frame();
 })();
