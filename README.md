@@ -1,6 +1,6 @@
 # John Joshua Manlangit — Portfolio
 
-**Live:** https://dnggr.github.io/ManlangitJohnJoshua.github.io/
+**Live:** https://dnggr.github.io/
 
 Personal portfolio of a 4th-year BSIT student at Colegio de San Gabriel Arcangel, focused on networking, full-stack web, and in-browser machine learning.
 

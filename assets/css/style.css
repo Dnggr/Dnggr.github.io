@@ -172,24 +172,38 @@ html { scrollbar-color: var(--cyan) var(--bg); }
   position: relative; overflow: hidden; aspect-ratio: 1; border-radius: 2px;
   clip-path: polygon(0 0, 88% 0, 100% 12%, 100% 100%, 12% 100%, 0 88%);
 }
-.idcard__photo img {
-  width: 100%; height: 100%; object-fit: cover;
-  filter: grayscale(1) contrast(1.15);
-  transition: filter .6s var(--ease), transform .6s var(--ease);
-}
-.idcard__photo::after {
-  /* duotone + scanline sweep */
-  content: ""; position: absolute; inset: 0;
+.idcard__glyph {
+  display: grid; place-items: center; align-content: center; gap: .5rem;
   background:
-    linear-gradient(to bottom, transparent 0 45%, rgba(0,240,255,.35) 50%, transparent 55%) 0 -100% / 100% 200% no-repeat,
-    linear-gradient(135deg, rgba(0,240,255,.35), rgba(255,43,214,.35));
-  mix-blend-mode: multiply;
-  animation: sweep 4s linear infinite;
-  transition: opacity .6s;
+    linear-gradient(rgba(0,240,255,.12) 1px, transparent 1px) 0 0 / 22px 22px,
+    linear-gradient(90deg, rgba(0,240,255,.12) 1px, transparent 1px) 0 0 / 22px 22px,
+    radial-gradient(circle at 30% 20%, rgba(255,43,214,.35), transparent 60%),
+    radial-gradient(circle at 80% 90%, rgba(0,240,255,.3), transparent 60%),
+    #0b0b14;
 }
-@keyframes sweep { to { background-position: 0 200%, 0 0; } }
-.idcard:hover .idcard__photo img { filter: grayscale(0) contrast(1); transform: scale(1.03); }
-.idcard:hover .idcard__photo::after { opacity: .25; }
+.glyph {
+  position: relative; font: 700 clamp(3.5rem, 7vw, 6rem)/1 var(--font-display); letter-spacing: -.06em;
+  background: linear-gradient(90deg, var(--cyan), var(--mag) 60%, var(--yel));
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+  filter: drop-shadow(0 0 18px rgba(0,240,255,.35));
+  transition: transform .5s var(--ease), filter .5s;
+}
+.glyph::before, .glyph::after {
+  content: attr(data-text); position: absolute; inset: 0; opacity: 0; -webkit-text-fill-color: currentColor;
+}
+.glyph::before { color: var(--cyan); }
+.glyph::after { color: var(--mag); }
+.idcard:hover .glyph { transform: scale(1.06); filter: drop-shadow(0 0 28px rgba(255,43,214,.55)); }
+.idcard:hover .glyph::before { opacity: .7; transform: translate(-3px, 1px); animation: jit .3s steps(2) infinite; }
+.idcard:hover .glyph::after { opacity: .7; transform: translate(3px, -1px); animation: jit .3s steps(2) infinite reverse; }
+.glyph__sub { font-size: .7rem; color: var(--muted); letter-spacing: .12em; }
+.idcard__photo::after {
+  /* scanline sweep */
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(to bottom, transparent 0 45%, rgba(0,240,255,.25) 50%, transparent 55%) 0 -100% / 100% 200% no-repeat;
+  animation: sweep 4s linear infinite;
+}
+@keyframes sweep { to { background-position: 0 200%; } }
 
 /* buttons */
 .btn {
