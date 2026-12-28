@@ -456,6 +456,7 @@ body { position: relative; }
   .nav__links { justify-content: flex-end; gap: 1.25rem; }
   .card, .card--wide, .card:nth-child(2) { grid-column: span 6; }
   .card--wide { grid-column: span 12; }
+  .card--wide-lg { grid-column: span 6; }            /* wide on desktop only, so tablet rows fill */
   .about__lead { grid-column: 1 / -1; }
   .stats { grid-column: 1 / -1; grid-template-columns: repeat(4, 1fr); }
 }

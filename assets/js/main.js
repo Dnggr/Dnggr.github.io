@@ -55,13 +55,14 @@
   /* project filters */
   const chips = document.querySelectorAll(".chip");
   const cards = document.querySelectorAll(".card");
+  const wide = new Set(document.querySelectorAll(".card--wide"));
   chips.forEach(chip => chip.addEventListener("click", () => {
     const f = chip.dataset.filter;
     chips.forEach(c => { c.classList.toggle("is-active", c === chip); c.setAttribute("aria-pressed", c === chip); });
     cards.forEach(card => {
       const show = f === "all" || card.dataset.tags.split(" ").includes(f);
       card.classList.toggle("is-hidden", !show);
-      card.classList.toggle("card--wide", show && f === "all" && card === cards[0]);
+      card.classList.toggle("card--wide", show && f === "all" && wide.has(card));
       if (show && !reduce) card.animate(
         [{ opacity: 0, transform: "translateY(16px) scale(.98)" }, { opacity: 1, transform: "none" }],
         { duration: 450, easing: "cubic-bezier(.2,.8,.2,1)" }
