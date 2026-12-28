@@ -450,6 +450,9 @@ body { position: relative; }
 /* =========================================================
    RESPONSIVE
    ========================================================= */
+@media (max-width: 1120px) {
+  .nav, .nav__links { gap: 1.25rem; }                /* keeps the menu on one line beside the status text */
+}
 @media (max-width: 1024px) {
   .nav__status { display: none; }
   .nav { grid-template-columns: auto 1fr; }
